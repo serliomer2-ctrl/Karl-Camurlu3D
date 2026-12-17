@@ -9,3 +9,7 @@ Tarayıcıda çalışan, telefon ve bilgisayar destekli 3D off-road oyunu. Turun
 Rampalar, 60 altın yıldız, devrilebilen kardan adamlar, buzlu yollar, farlı gece modu ve 8 araç rengi var.
 
 Oynamak için `index.html` dosyasını tarayıcıda açman yeterli (three.js internetten yüklenir).
+
+**Araçlar:** Kamyonet, Canavar Kamyon (çamurda güçlü, yüksek), Traktör (yavaş ama çamurda durmaz), Ralli (karda çok hızlı, çamurda zorlanır).
+**Parkurlar:** Orman Turu ve Dağ Yolu (daha dağlık, daha çok buz ve rampa). Dağ Yolu'na doğrudan `index.html#dag-yolu` ile girilebilir.
+**Rakip:** Mor renkli bir rakip araç seninle yarışır; başlangıç ekranından kapatılabilir.
