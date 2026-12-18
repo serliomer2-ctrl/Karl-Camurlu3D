@@ -17,3 +17,5 @@ Oynamak için `index.html` dosyasını tarayıcıda açman yeterli (three.js int
 **Rakipler:** 0, 1 veya 3 rakip seçilebilir (Mor Şimşek, Yeşil Kurt, Mavi Fırtına).
 **Hava:** Açık, Kar veya Fırtına (yoğun kar, sis, rüzgâr).
 **Açılan araçlar:** Toplanan yıldızlar birikir; 25 yıldızda Polis Jipi (siren ve çakar), 60'ta Ratrak (paletli kar aracı), 120'de Altın Canavar açılır.
+
+**Daha fazlası:** Serbest sürüş modu (süre yok, yıldızlar ve sandıklar yeniden çıkar), 6 gizli hazine sandığı (+10 yıldız, gökyüzüne uzanan altın ışık), havada 360 derece dönüş bonusu, kaçışan geyik ve tavşanlar, bacası tüten dağ evi, oto yıkama (aracı temizler), turbo şeritleri, birinci olunca havai fişek ve arka plan müziği (K tuşu).
