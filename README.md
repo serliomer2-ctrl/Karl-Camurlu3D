@@ -13,3 +13,7 @@ Oynamak için `index.html` dosyasını tarayıcıda açman yeterli (three.js int
 **Araçlar:** Kamyonet, Canavar Kamyon (çamurda güçlü, yüksek), Traktör (yavaş ama çamurda durmaz), Ralli (karda çok hızlı, çamurda zorlanır).
 **Parkurlar:** Orman Turu ve Dağ Yolu (daha dağlık, daha çok buz ve rampa). Dağ Yolu'na doğrudan `index.html#dag-yolu` ile girilebilir.
 **Rakip:** Mor renkli bir rakip araç seninle yarışır; başlangıç ekranından kapatılabilir.
+
+**Rakipler:** 0, 1 veya 3 rakip seçilebilir (Mor Şimşek, Yeşil Kurt, Mavi Fırtına).
+**Hava:** Açık, Kar veya Fırtına (yoğun kar, sis, rüzgâr).
+**Açılan araçlar:** Toplanan yıldızlar birikir; 25 yıldızda Polis Jipi (siren ve çakar), 60'ta Ratrak (paletli kar aracı), 120'de Altın Canavar açılır.

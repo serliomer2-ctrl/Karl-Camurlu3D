@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Karlı Çamurlu 3D</title>
-<meta name="claude:search" content="Karlı ve çamurlu bir dağda geçen 3D off-road arazi aracı yarış oyunu. Oyuncu turuncu bir kamyoneti sürerek karlı tepeler, çamur birikintileri ve ağaçlar arasında 10 kontrol noktasını en kısa sürede geçmeye çalışır. Telefon ve tablet için dokunmatik gaz, fren ve direksiyon tuşları vardır; bilgisayarda klavye ile oynanır. Dört araç (kamyonet, canavar kamyon, traktör, ralli arabası), iki parkur ve yarıştığın bir rakip araç vardır. Rampalardan uçma, altın yıldız toplama, kardan adam devirme, nitro, korna, buzlu yollar, farlı gece modu ve araç rengi seçimi vardır.">
+<meta name="claude:search" content="Karlı ve çamurlu bir dağda geçen 3D off-road arazi aracı yarış oyunu. Oyuncu turuncu bir kamyoneti sürerek karlı tepeler, çamur birikintileri ve ağaçlar arasında 10 kontrol noktasını en kısa sürede geçmeye çalışır. Telefon ve tablet için dokunmatik gaz, fren ve direksiyon tuşları vardır; bilgisayarda klavye ile oynanır. Dört araç (kamyonet, canavar kamyon, traktör, ralli arabası), iki parkur ve yarıştığın üç rakip araç vardır. Yıldız topladıkça polis jipi, ratrak ve altın canavar kamyon açılır; açık, karlı ve fırtınalı hava seçilebilir. Rampalardan uçma, altın yıldız toplama, kardan adam devirme, nitro, korna, buzlu yollar, farlı gece modu ve araç rengi seçimi vardır.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
@@ -49,7 +49,8 @@ body.touch #spd{bottom:calc(150px + env(safe-area-inset-bottom))}
 .opt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;font-size:14px}
 .sw{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
 .sw.sel,.chip.sel{border-color:#fff;box-shadow:0 0 0 3px var(--acc)}
-.ov .chip{min-height:44px;padding:0 16px;font-size:14px}
+.ov .chip{min-height:44px;padding:0 14px;font-size:14px}
+.ov .chip.lock{opacity:.5;cursor:not-allowed;font-size:12px}.tot{width:100%;font-size:13px;opacity:.85}.tot b{color:#ffd23f}
 .stats{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:4px 0 16px;font-size:15px}.stats b{display:block;font:24px "Russo One",sans-serif;color:#ffd23f}
 #tHb{right:calc(126px + env(safe-area-inset-right));bottom:calc(122px + env(safe-area-inset-bottom));width:84px;height:46px;border-radius:14px;font-size:12px}
 /* overlays */
@@ -116,7 +117,8 @@ h1 span{display:block;color:var(--acc)}
     <div class="opt" id="vehs"><span>Araç:</span></div>
     <div class="opt" id="colors"><span>Renk:</span></div>
     <div class="opt"><span>Parkur:</span><button class="chip trk" data-t="0">Orman Turu</button><button class="chip trk" data-t="1">Dağ Yolu</button></div>
-    <div class="opt"><span>Rakip:</span><button class="chip" id="rOn">Var</button><button class="chip" id="rOff">Yok</button></div>
+    <div class="opt"><span>Rakip:</span><button class="chip rch" data-n="0">Yok</button><button class="chip rch" data-n="1">1</button><button class="chip rch" data-n="3">3</button></div>
+    <div class="opt"><span>Hava:</span><button class="chip wch" data-w="0">Açık</button><button class="chip wch" data-w="1">Kar</button><button class="chip wch" data-w="2">Fırtına</button></div>
     <div class="opt"><span>Zaman:</span><button class="chip" id="cDay">Gündüz</button><button class="chip" id="cNight">Gece</button></div>
     <div class="keys">
       <div><kbd>W</kbd><kbd>↑</kbd> Gaz</div>
@@ -349,6 +351,10 @@ const gun=new T.MeshStandardMaterial({color:0x4a505a,roughness:.4,metalness:.45}
 const yellowM=new T.MeshStandardMaterial({color:0xf5c211,roughness:.45,metalness:.2});
 const whiteM=new T.MeshStandardMaterial({color:0xf4f6f8,roughness:.4});
 const lamp=new T.MeshStandardMaterial({color:0xfff6d0,emissive:0xfff0b0,emissiveIntensity:1});
+const POL_B=new T.MeshStandardMaterial({color:0x1d4ed8,emissive:0x2563eb}),POL_R=new T.MeshStandardMaterial({color:0xb91c1c,emissive:0xef4444});
+const FIXED={police:new T.MeshStandardMaterial({color:0x15171b,roughness:.35,metalness:.1}),gold:new T.MeshStandardMaterial({color:0xe0aa1e,emissive:0x3a2600,roughness:.25,metalness:.6})};
+const TREAD=(()=>{const c=document.createElement('canvas');c.width=16;c.height=64;const g=c.getContext('2d');g.fillStyle='#1a1b1e';g.fillRect(0,0,16,64);
+  for(let i=0;i<4;i++){g.fillStyle='#45484e';g.fillRect(0,i*16,16,6)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,7);return t})();
 const amber=new T.MeshStandardMaterial({color:0xffa000,emissive:0x804000});
 const red=new T.MeshStandardMaterial({color:0xc01818,emissive:0x600000});
 function add(geo,mat,x=0,y=0,z=0,parent=body){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
@@ -482,19 +488,41 @@ const VEH={
       for(const s of [-1,1])add(B(.06,.32,.1),dark,s*.6,1.2,-2.0);add(B(1.7,.06,.4),dark,0,1.38,-2.02);for(const s of [-1,1])add(B(.04,.25,.45),PAINT,s*.86,1.32,-2.02);
       add(B(.5,.08,.5),dark,0,1.06,.95);add(B(1.85,.1,.25),dark,0,.4,2.18);
       for(let i=0;i<4;i++)add(new T.CylinderGeometry(.09,.09,.06,12).rotateX(Math.PI/2),lamp,-.45+i*.3,.75,2.27)}}
+  ,police:{name:'Polis Jipi',need:25,fixed:'police',acc:12,top:37,mud:.9,grip:1.05,steer:1.05,cam:1,lift:0,hood:[0,1.9,1.4],exh:[.55,.75,-2.7],arrowH:3.8,siren:true,
+    wheels:[[WX,WB[0],.6,1],[-WX,WB[0],.6,1],[WX,WB[1],.6,0],[-WX,WB[1],.6,0]],wmul:1,
+    build(){truckBody();
+      for(const s of [-1,1]){add(B(.02,.5,1.35),whiteM,s*1.062,1.2,.05);}
+      add(B(1.5,.12,.4),dark,0,2.62,.05);add(B(.7,.18,.34),POL_B,-.37,2.76,.05);add(B(.7,.18,.34),POL_R,.37,2.76,.05);
+      const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.fillStyle='#1d4ed8';g.font='bold 46px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('POLİS',128,34);
+      const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;const tm=new T.MeshBasicMaterial({map:t,transparent:true});
+      for(const s of [-1,1]){const d=add(new T.PlaneGeometry(1.2,.3),tm,s*1.075,1.22,.05);d.rotation.y=s*Math.PI/2;d.castShadow=false}}},
+  ratrak:{name:'Ratrak',need:60,acc:8.5,top:24,mud:.22,grip:1.8,steer:1.2,cam:1.15,lift:0,hood:[0,2.75,1.9],exh:[.55,2.75,.1],arrowH:4.4,hideWheels:true,tread:true,
+    wheels:[[1.0,1.3,.5,1],[-1.0,1.3,.5,1],[1.0,-1.3,.5,0],[-1.0,-1.3,.5,0]],wmul:1,
+    build(){const tm=new T.MeshStandardMaterial({map:TREAD,roughness:.9});
+      for(const s of [-1,1]){add(B(.72,.9,3.3),tm,s*1.0,.47,0);for(const z of [-1.65,1.65])add(new T.CylinderGeometry(.45,.45,.72,16).rotateZ(Math.PI/2),tm,s*1.0,.47,z);
+        for(const z of [-1.1,0,1.1])add(new T.CylinderGeometry(.3,.3,.74,14).rotateZ(Math.PI/2),gun,s*1.0,.4,z)}
+      add(B(1.5,.55,3.6),PAINT,0,1.1,0);add(B(1.9,.12,3.8),dark,0,.95,0);
+      add(B(1.6,1.0,1.45),PAINT,0,1.9,-.1);add(B(1.5,.7,.03),glass,0,2.05,.64);add(B(1.4,.6,.03),glass,0,2.05,-.84);
+      for(const s of [-1,1])add(B(.03,.6,1.25),glass,s*.81,2.05,-.1);
+      add(B(1.7,.1,1.6),dark,0,2.45,-.1);add(new T.CylinderGeometry(.1,.12,.18,12),amber,.55,2.6,-.5);add(new T.CylinderGeometry(.1,.12,.18,12),amber,-.55,2.6,-.5);
+      for(let i=0;i<4;i++)add(new T.CylinderGeometry(.07,.07,.05,12).rotateX(Math.PI/2),lamp,-.45+i*.3,2.52,.72);
+      const bl=add(B(3.0,.95,.14),yellowM,0,.62,2.35);bl.rotation.x=-.18;for(const s of [-1,1]){const a=add(B(.12,.12,.9),dark,s*.6,.8,1.9);a.rotation.x=.3}
+      add(B(2.6,.35,.7),dark,0,.42,-2.1);add(B(2.6,.08,.9),PAINT,0,.66,-2.1);
+      add(new T.CylinderGeometry(.06,.06,.6,8),chrome,.55,2.6,.1)}},
+  gold:{name:'Altın Canavar',need:120,fixed:'gold',acc:12,top:39,mud:.5,grip:1.1,steer:.95,cam:1.3,lift:.95,hood:[0,2.85,1.4],exh:[.55,1.7,-2.7],arrowH:4.7,
+    wheels:[[1.55,1.62,1.08,1],[-1.55,1.62,1.08,1],[1.55,-1.68,1.08,0],[-1.55,-1.68,1.08,0]],wmul:1.3,rim:yellowM,build(grp){VEH.monster.build(grp)}}
 };
 function makeVehicle(grp,type,pm){
   (grp.userData.parts||[]).forEach(o=>grp.remove(o));const V=VEH[type],sb=body,sp=PAINT;
-  body=new T.Group();PAINT=pm;grp.add(body);const parts=[body];
+  body=new T.Group();PAINT=(V.fixed&&pm===paint)?FIXED[V.fixed]:pm;grp.add(body);const parts=[body];
   V.build(grp);const added=grp.children.filter(c=>c!==body&&!c.isLight&&c.type==='Mesh');parts.push(...added);
   const ws=V.wheels.map(([x,z,r,f])=>{const piv=new T.Group();piv.position.set(x,r,z);grp.add(piv);parts.push(piv);
     const w=new T.Group();piv.add(w);const t=new T.Mesh(TIRE,tireMat);t.castShadow=true;w.add(t);w.add(rimGroup(V.rim||gun));
-    const k=r/.6;w.scale.set(k*V.wmul,k,k);return {piv,w,x,z,r,f,susp:0}});
+    const k=r/.6;w.scale.set(k*V.wmul,k,k);if(V.hideWheels)w.visible=false;return {piv,w,x,z,r,f,susp:0}});
   grp.userData.parts=parts;const b=body;body=sb;PAINT=sp;return {body:b,wheels:ws,V}}
 let VTYPE='truck',VP=VEH.truck,wheels=[];
-const rivalCar=new T.Group();scene.add(rivalCar);let RV=null;
-function setVehicle(t){VTYPE=VEH[t]?t:'truck';VP=VEH[VTYPE];const r=makeVehicle(car,VTYPE,paint);body=r.body;wheels=r.wheels;
-  RV=makeVehicle(rivalCar,VTYPE,rivalPaint);
+function setVehicle(t){VTYPE=VEH[t]&&!((VEH[t].need||0)>TOTAL)?t:'truck';VP=VEH[VTYPE];const r=makeVehicle(car,VTYPE,paint);body=r.body;wheels=r.wheels;
+  RIV.forEach(r=>r.R=makeVehicle(r.grp,VTYPE,r.paint));
   document.querySelectorAll('.vch').forEach(b=>b.classList.toggle('sel',b.dataset.v===VTYPE));
   try{localStorage.setItem('karliCamurluVeh',VTYPE)}catch(e){}}
 /* ---------- far (gece modu) ---------- */
@@ -601,7 +629,7 @@ snow.frustumCulled=false;scene.add(snow);
 let sTime=0;
 function updSnow(dt){sTime+=dt;const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;
   for(let i=0;i<SN;i++){let x=sPos[i*3],y=sPos[i*3+1],z=sPos[i*3+2];
-    y-=sSp[i]*dt;x+=Math.sin(sTime*.8+i)*.4*dt+.8*dt;
+    y-=sSp[i]*dt*FALL;x+=Math.sin(sTime*.8+i)*.4*dt+WIND*dt;
     if(y<cy-15)y+=45;if(y>cy+30)y-=45;
     if(x<cx-45)x+=90;if(x>cx+45)x-=90;if(z<cz-45)z+=90;if(z>cz+45)z-=90;
     sPos[i*3]=x;sPos[i*3+1]=y;sPos[i*3+2]=z}
@@ -622,7 +650,7 @@ function audioInit(){if(ac)return;try{
 function updAudio(rpm,thr,splash){if(!ac)return;const t=ac.currentTime;
   const f=38+rpm*120;osc.frequency.setTargetAtTime(f,t,.05);osc2.frequency.setTargetAtTime(f*.5,t,.05);
   filt.frequency.setTargetAtTime(300+rpm*900+thr*400,t,.08);
-  eg.gain.setTargetAtTime(muted?0:.035+thr*.045,t,.08);noiseG.gain.setTargetAtTime(muted?0:splash*.12,t,.05)}
+  eg.gain.setTargetAtTime(muted?0:.035+thr*.045,t,.08);noiseG.gain.setTargetAtTime(muted?0:splash*.12+(weather===2?.05:0),t,.05)}
 
 /* ---------- girdi ---------- */
 const K={left:0,right:0,gas:0,brake:0,hb:0,nitro:0,horn:0};
@@ -650,7 +678,7 @@ function placeAt(ti){const [x,z]=TRACK[ti];st.x=x;st.z=z;st.y=H(x,z)+.5;st.yaw=t
   camPos.set(x-Math.sin(st.yaw)*10,st.y+5,z-Math.cos(st.yaw)*10)}
 const camPos=new T.Vector3(),camLook=new T.Vector3();
 function rescue(){if(st.done)return;placeAt(st.cp===0?0:CPI[st.cp-1]);st.pu=st.cp===0?0:CPI[st.cp-1];toast('KURTARILDI')}
-function reset(){st.pu=0;rivalReset(0);st.cp=0;st.time=0;st.done=false;st.dirt=0;st.nitro=1;st.stars=0;st.smen=0;st.maxAir=0;
+function reset(){st.pu=0;rivalReset(null);st.cp=0;st.time=0;st.done=false;st.dirt=0;st.nitro=1;st.stars=0;st.smen=0;st.maxAir=0;
   STARS.forEach(s=>s.got=false);SMEN.forEach(o=>{o.alive=true;o.t=0;o.m.visible=true;o.m.position.set(o.x,H(o.x,o.z)-.1,o.z);o.m.rotation.x=o.m.rotation.z=0});placeAt(0);updGates();$('end').classList.add('hide')}
 function updGates(){gates.forEach((g,i)=>{const next=i===st.cp,past=i<st.cp;
   g.mat.color.set(past?0x6b7280:next?(g.last?0xffffff:0xff6a1a):0x3b82f6);
@@ -718,11 +746,12 @@ function step(dt){
   st.nitro=st.boost?Math.max(0,st.nitro-.33*dt):Math.min(1,st.nitro+.05*dt);
   // yıldızlar
   if(ctl)for(const s of STARS){if(s.got)continue;const dx=st.x-s.x,dz=st.z-s.z,dy=st.y+1-s.y;
-    if(dx*dx+dz*dz+dy*dy<3*3){s.got=true;st.stars++;st.nitro=Math.min(1,st.nitro+.15);ding();
+    if(dx*dx+dz*dz+dy*dy<3*3){s.got=true;st.stars++;addTotal();st.nitro=Math.min(1,st.nitro+.15);ding();
       for(let i=0;i<14;i++)emit(s.x,s.y,s.z,(Math.random()-.5)*6,Math.random()*6,(Math.random()-.5)*6,3);
       if(st.stars%10===0)toast(st.stars+' YILDIZ!')}}
   hitSnowmen(st.x,st.y,st.z,v,ctl);
-  if(ctl&&rivalOn)rivalStep(dt);
+  if(ctl&&rivalN)rivalStep(dt);
+  if(ctl&&weather===2)v.x+=Math.sin(st.time*.6)*1.5*dt;
   // kontrol noktası
   if(ctl){st.time+=dt;const g=gates[st.cp],dx=st.x-g.x,dz=st.z-g.z;
     if(dx*dx+dz*dz<11*11){st.cp++;st.lastCp=st.cp;updGates();
@@ -734,45 +763,51 @@ function hitSnowmen(x,y,z,v,count){
       o.vx=v.x*.9+(Math.random()-.5)*3;o.vz=v.z*.9+(Math.random()-.5)*3;o.vy=5+sp*.35;v.multiplyScalar(.88);
       if(count){st.smen++;toast(['KARDAN ADAM DEVRİLDİ!','POF!','ŞAAK!','UÇTU GİTTİ!'][st.smen%4])}
       for(let i=0;i<45;i++)emit(o.x+(Math.random()-.5)*1.4,H(o.x,o.z)+Math.random()*2.6,o.z+(Math.random()-.5)*1.4,(Math.random()-.5)*7+v.x*.4,2+Math.random()*6,(Math.random()-.5)*7+v.z*.4,false)}}}
-/* ---------- rakip ---------- */
-let rivalOn=true;
-const rv={u:0,v:0,x:0,y:0,z:0,vy:0,ph:0,yaw:0,lat:0,done:false,t:0,dist:0,vel:new T.Vector3(),pitch:0,roll:0};
-function rivalReset(u=0){Object.assign(rv,{u,v:0,vy:0,done:false,t:0});rivalPos();rv.y=rv.ph=H(rv.x,rv.z);rv.yaw=trackYaw(Math.floor(u)%M)}
-function rivalPos(){const i0=Math.floor(rv.u),f=rv.u-i0,a=TRACK[i0%M],b=TRACK[(i0+1)%M],yaw=trackYaw(i0%M),e=Math.exp(-rv.u/25);
-  rv.lat=4*e+Math.sin(rv.u*.045)*2.4*(1-e);rv.x=lerp(a[0],b[0],f)+Math.cos(yaw)*rv.lat;rv.z=lerp(a[1],b[1],f)-Math.sin(yaw)*rv.lat;return yaw}
-function nearIdx(x,z,g){let bd=1e9,bi=g;for(let k=-30;k<=30;k++){const t=TRACK[((g+k)%M+M)%M],dx=t[0]-x,dz=t[1]-z,d=dx*dx+dz*dz;if(d<bd){bd=d;bi=g+k}}return bi}
-function rivalStep(dt){
-  st.pu=nearIdx(st.x,st.z,st.pu);
-  if(rv.done)return;
-  const {m,p,i:ice}=surfAt(rv.x,rv.z);
-  let tgt=VP.top*.6*(1-.35*Math.min(1,m*VP.mud))*(1-.45*p*VP.mud)*(1-.15*ice);
-  const gap=rv.u-st.pu;tgt*=gap>60?.82:gap<-60?1.18:1;
-  rv.v+=clamp(tgt-rv.v,-8*dt,(VP.acc*.55)*dt);
-  const i0=Math.floor(rv.u)%M,a=TRACK[i0],b=TRACK[(i0+1)%M],segL=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
-  const ox=rv.x,oz=rv.z;rv.u+=rv.v*dt/segL;const yaw=rivalPos();
-  rv.vel.set((rv.x-ox)/dt,0,(rv.z-oz)/dt);rv.dist+=rv.v*dt;
-  let dy=yaw-rv.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));rv.yaw+=dy*Math.min(1,dt*6);
-  rv.vy-=G*dt;rv.y+=rv.vy*dt;const h=H(rv.x,rv.z);
-  if(rv.y<=h){rv.vy=(h-rv.ph)/dt;rv.y=h}rv.ph=h;
-  hitSnowmen(rv.x,rv.y,rv.z,rv.vel,false);
-  // oyuncuyla çarpışma
-  const dx=st.x-rv.x,dz=st.z-rv.z,d2=dx*dx+dz*dz;
-  if(d2<3.2*3.2&&Math.abs(st.y-rv.y)<2){const d=Math.sqrt(d2)||1,nx=dx/d,nz=dz/d;st.x=rv.x+nx*3.2;st.z=rv.z+nz*3.2;
-    const v=st.vel,rel=(v.x-rv.vel.x)*nx+(v.z-rv.vel.z)*nz;if(rel<0){v.x-=1.3*rel*nx;v.z-=1.3*rel*nz;rv.v*=.85;if(rel<-5){landKick=.5;toast('KAPIŞMA!')}}}
-  if(rv.u>=M){rv.done=true;rv.t=st.time;if(!st.done)toast('RAKİP BİTİRDİ! YETİŞ!')}
+/* ---------- rakipler ---------- */
+let rivalN=3;
+const RDEF=[[0x7b2ff2,'Mor Şimşek','#a855f7',4,0,.97],[0x16a34a,'Yeşil Kurt','#22c55e',-4,0,1.0],[0x0ea5e9,'Mavi Fırtına','#38bdf8',0,-4,1.05]];
+const RIV=RDEF.map(([c,name,css,lane,u0,skill],k)=>{const grp=new T.Group();scene.add(grp);
+  return {k,name,css,lane,u0,skill,grp,paint:new T.MeshStandardMaterial({color:c,roughness:.38,metalness:.05}),R:null,u:0,v:0,x:0,y:0,z:0,vy:0,ph:0,yaw:0,lat:0,done:false,t:0,dist:0,vel:new T.Vector3(),pitch:0,roll:0}});
+const activeR=()=>RIV.slice(0,rivalN);
+const wrap=i=>((i%M)+M)%M;
+function rivalReset(us){RIV.forEach((r,k)=>{Object.assign(r,{u:us&&us[k]!=null?us[k]:r.u0,v:0,vy:0,done:false,t:0});rivalPos(r);r.y=r.ph=H(r.x,r.z);r.yaw=trackYaw(wrap(Math.floor(r.u)))})}
+function rivalPos(r){const i0=Math.floor(r.u),f=r.u-i0,ia=wrap(i0),a=TRACK[ia],b=TRACK[(ia+1)%M],yaw=trackYaw(ia),e=Math.exp(-Math.max(0,r.u)/25);
+  r.lat=r.lane*e+Math.sin(r.u*.045+r.k*2.1)*2.4*(1-e);r.x=lerp(a[0],b[0],f)+Math.cos(yaw)*r.lat;r.z=lerp(a[1],b[1],f)-Math.sin(yaw)*r.lat;return yaw}
+function nearIdx(x,z,g){let bd=1e9,bi=g;for(let k=-30;k<=30;k++){const t=TRACK[wrap(g+k)],dx=t[0]-x,dz=t[1]-z,d=dx*dx+dz*dz;if(d<bd){bd=d;bi=g+k}}return bi}
+function rivalStep(dt){st.pu=nearIdx(st.x,st.z,st.pu);for(const r of activeR())rivalOne(r,dt)}
+function rivalOne(r,dt){
+  if(r.done)return;
+  const {m,p,i:ice}=surfAt(r.x,r.z);
+  let tgt=VP.top*.6*r.skill*(1-.35*Math.min(1,m*VP.mud))*(1-.45*p*VP.mud)*(1-.15*ice);
+  const gap=r.u-st.pu;tgt*=gap>60?.82:gap<-60?1.18:1;
+  for(const o of activeR())if(o!==r){const dx=o.x-r.x,dz=o.z-r.z;if(dx*dx+dz*dz<3.5*3.5&&o.u>r.u)tgt*=.8}
+  r.v+=clamp(tgt-r.v,-8*dt,(VP.acc*.55)*dt);
+  const ia=wrap(Math.floor(r.u)),a=TRACK[ia],b=TRACK[(ia+1)%M],segL=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+  const ox=r.x,oz=r.z;r.u+=r.v*dt/segL;const yaw=rivalPos(r);
+  r.vel.set((r.x-ox)/dt,0,(r.z-oz)/dt);r.dist+=r.v*dt;
+  let dy=yaw-r.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));r.yaw+=dy*Math.min(1,dt*6);
+  r.vy-=G*dt;r.y+=r.vy*dt;const h=H(r.x,r.z);
+  if(r.y<=h){r.vy=(h-r.ph)/dt;r.y=h}r.ph=h;
+  hitSnowmen(r.x,r.y,r.z,r.vel,false);
+  const dx=st.x-r.x,dz=st.z-r.z,d2=dx*dx+dz*dz;
+  if(d2<3.2*3.2&&Math.abs(st.y-r.y)<2){const d=Math.sqrt(d2)||1,nx=dx/d,nz=dz/d;st.x=r.x+nx*3.2;st.z=r.z+nz*3.2;
+    const v=st.vel,rel=(v.x-r.vel.x)*nx+(v.z-r.vel.z)*nz;if(rel<0){v.x-=1.3*rel*nx;v.z-=1.3*rel*nz;r.v*=.85;if(rel<-5){landKick=.5;toast('KAPIŞMA!')}}}
+  if(r.u>=M){r.done=true;r.t=st.time;if(!st.done)toast(r.name.toLocaleUpperCase('tr')+' BİTİRDİ!')}
 }
-function rivalVisual(dt){rivalCar.visible=rivalOn;if(!rivalOn||!RV)return;
-  const sy=Math.sin(rv.yaw),cy=Math.cos(rv.yaw),ws=RV.wheels,L=ws[0].z-ws[2].z,W=2*Math.abs(ws[0].x);
-  const hf=H(rv.x+sy*ws[0].z,rv.z+cy*ws[0].z),hb=H(rv.x+sy*ws[2].z,rv.z+cy*ws[2].z),hl=H(rv.x+cy*W/2,rv.z-sy*W/2),hr=H(rv.x-cy*W/2,rv.z+sy*W/2);
-  const gr=rv.y<=H(rv.x,rv.z)+.05,k=1-Math.exp(-dt*10);
-  rv.pitch=lerp(rv.pitch,gr?Math.atan2(hb-hf,L):-rv.vy*.03,k);rv.roll=lerp(rv.roll,gr?Math.atan2(hl-hr,W):rv.roll,k);
-  rivalCar.position.set(rv.x,rv.y,rv.z);eul.set(rv.pitch,rv.yaw,rv.roll);rivalCar.quaternion.setFromEuler(eul);
-  RV.body.position.y=RV.V.lift;ws.forEach(w=>{w.w.rotation.x=rv.dist/w.r;w.piv.position.y=w.r});
-  if(gr&&rv.v>4&&Math.random()<rv.v*.04){const {m}=surfAt(rv.x,rv.z),bx=rv.x-sy*2.2,bz=rv.z-cy*2.2;emit(bx,H(bx,bz)+.3,bz,-sy*4+(Math.random()-.5)*3,2+Math.random()*3,-cy*4+(Math.random()-.5)*3,m>.35)}}
+const playerRank=()=>1+activeR().filter(r=>r.done||r.u>st.pu).length;
+function rivalVisual(dt){RIV.forEach((r,k)=>{r.grp.visible=k<rivalN;if(k<rivalN&&r.R)rivalVis1(r,dt)})}
+function rivalVis1(r,dt){
+  const sy=Math.sin(r.yaw),cy=Math.cos(r.yaw),ws=r.R.wheels,L=ws[0].z-ws[2].z,W=2*Math.abs(ws[0].x);
+  const hf=H(r.x+sy*ws[0].z,r.z+cy*ws[0].z),hb=H(r.x+sy*ws[2].z,r.z+cy*ws[2].z),hl=H(r.x+cy*W/2,r.z-sy*W/2),hr=H(r.x-cy*W/2,r.z+sy*W/2);
+  const gr=r.y<=H(r.x,r.z)+.05,k=1-Math.exp(-dt*10);
+  r.pitch=lerp(r.pitch,gr?Math.atan2(hb-hf,L):-r.vy*.03,k);r.roll=lerp(r.roll,gr?Math.atan2(hl-hr,W):r.roll,k);
+  r.grp.position.set(r.x,r.y,r.z);eul.set(r.pitch,r.yaw,r.roll);r.grp.quaternion.setFromEuler(eul);
+  r.R.body.position.y=r.R.V.lift;ws.forEach(w=>{w.w.rotation.x=r.dist/w.r;w.piv.position.y=w.r});
+  if(gr&&r.v>4&&Math.random()<r.v*.03){const {m}=surfAt(r.x,r.z),bx=r.x-sy*2.2,bz=r.z-cy*2.2;emit(bx,H(bx,bz)+.3,bz,-sy*4+(Math.random()-.5)*3,2+Math.random()*3,-cy*4+(Math.random()-.5)*3,m>.35)}}
 function burst(mud,pow){const a=Math.random()*Math.PI*2,s=2+Math.random()*4*pow;
   emit(st.x+(Math.random()-.5)*2.4,st.y+.3,st.z+(Math.random()-.5)*4,Math.cos(a)*s,2+Math.random()*5*pow,Math.sin(a)*s,mud)}
 function finish(){st.done=true;const t=st.time;let nb=false;if(best===null||t<best){best=t;nb=true;try{localStorage.setItem(BEST_KEY,String(t))}catch(e){}}
-  $('endT').textContent=fmt(t);$('endB').textContent=(rivalOn?(rv.done?'Rakip '+(t-rv.t).toFixed(1)+' sn önce bitirdi. Bir daha dene! ':'Rakibi geçtin, BİRİNCİ oldun! '):'')+(nb?'Yeni rekor! Aferin şampiyon!':'En iyi süren: '+fmt(best));
+  $('endT').textContent=fmt(t);const rk=1+activeR().filter(r=>r.done).length;$('endB').textContent=(rivalN?(rk===1?'BİRİNCİ oldun, şampiyon! ':rk+'. oldun. Bir daha dene! '):'')+(nb?'Yeni rekor! Aferin!':'En iyi süren: '+fmt(best));
   $('eStar').textContent=st.stars+'/'+NST;$('eSm').textContent=st.smen;$('eAir').textContent=st.maxAir.toFixed(1)+' sn';
   setTimeout(()=>$('end').classList.remove('hide'),700);toast('BİTİŞ!')}
 
@@ -840,7 +875,7 @@ function visual(dt){
   const kmh=Math.round(sp*3.6);$('kmh').textContent=kmh;
   const rpm=((sp%9)/9*.6+.25+(K.gas&&st.run?.15:0)+st.spin*.4);$('rpm').style.width=Math.min(100,rpm*100)+'%';
   $('time').textContent=fmt(st.time);$('cp').textContent=st.cp+'/'+NCP;$('best').textContent=best===null?'—':fmt(best);
-  $('surf').textContent='Zemin: '+(surfName||'kar');$('hStar').textContent=st.stars+'/'+NST;$('hSm').textContent=st.smen;$('hPos').textContent=rivalOn?((rv.done||rv.u>st.pu)?'2/2':'1/2'):'—';
+  $('surf').textContent='Zemin: '+(surfName||'kar');$('hStar').textContent=st.stars+'/'+NST;$('hSm').textContent=st.smen;$('hPos').textContent=rivalN?playerRank()+'/'+(rivalN+1):'—';
   $('nit').style.width=(st.nitro*100)+'%';$('spd').classList.toggle('boost',!!st.boost);
   updAudio(Math.min(1.2,rpm),st.run&&K.gas?1:0,splash);
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').classList.remove('on')}
@@ -853,7 +888,7 @@ function drawMap(){const W=264,s=W/2/300;mc.clearRect(0,0,W,W);mc.save();mc.begi
   mc.strokeStyle='rgba(120,80,50,.95)';mc.lineWidth=9;mc.lineJoin='round';mc.beginPath();
   TRACK.forEach(([x,z],i)=>i?mc.lineTo(x*s,-z*s):mc.moveTo(x*s,-z*s));mc.closePath();mc.stroke();
   gates.forEach((g,i)=>{mc.fillStyle=i<st.cp?'#9ca3af':i===st.cp?'#ff6a1a':'#60a5fa';mc.beginPath();mc.arc(g.x*s,-g.z*s,i===st.cp?9:6,0,Math.PI*2);mc.fill()});
-  if(rivalOn){mc.fillStyle='#a855f7';mc.strokeStyle='#fff';mc.lineWidth=2;mc.beginPath();mc.arc(rv.x*s,-rv.z*s,7,0,Math.PI*2);mc.fill();mc.stroke()}
+  for(const r of activeR()){mc.fillStyle=r.css;mc.strokeStyle='#fff';mc.lineWidth=2;mc.beginPath();mc.arc(r.x*s,-r.z*s,7,0,Math.PI*2);mc.fill();mc.stroke()}
   mc.translate(st.x*s,-st.z*s);mc.rotate(st.yaw);mc.fillStyle='#fff';mc.strokeStyle='#000';mc.lineWidth=2;
   mc.beginPath();mc.moveTo(0,-11);mc.lineTo(8,9);mc.lineTo(-8,9);mc.closePath();mc.fill();mc.stroke();mc.restore()}
 
@@ -873,6 +908,7 @@ function frame(now){requestAnimationFrame(frame);
 /* ---------- ekstralar: yıldız dönüşü, uçan kardan adam, nitro alevi ---------- */
 const sDm=new T.Object3D();
 function extras(dt,now){
+  const ph=Math.floor(now/170)%2;POL_B.emissiveIntensity=ph?3:.15;POL_R.emissiveIntensity=ph?.15:3;TREAD.offset.y=-wheelRot*.12;
   STARS.forEach((s,i)=>{sDm.position.set(s.x,s.y+Math.sin(now*.003+i)*.2,s.z);sDm.rotation.set(0,now*.003+i,0);sDm.scale.setScalar(s.got?0:1);sDm.updateMatrix();starMesh.setMatrixAt(i,sDm.matrix)});
   starMesh.instanceMatrix.needsUpdate=true;
   for(const o of SMEN){if(o.alive||!o.m.visible)continue;o.t+=dt;o.vy-=16*dt;
@@ -885,17 +921,22 @@ function extras(dt,now){
 /* ---------- korna, zil ---------- */
 function beep(freqs,dur,type,vol){if(!ac||muted)return;const t=ac.currentTime,g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.setTargetAtTime(0,t+dur*.7,dur*.15);g.connect(ac.destination);
   freqs.forEach((f,i)=>{const o=ac.createOscillator();o.type=type;if(Array.isArray(f)){o.frequency.setValueAtTime(f[0],t);o.frequency.linearRampToValueAtTime(f[1],t+dur*.5)}else o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+dur+.2)})}
-function horn(){audioInit();beep([392,494],.55,'square',.06)}
+function horn(){audioInit();if(VP.siren){beep([[650,1250]],.5,'sawtooth',.05);setTimeout(()=>beep([[1250,650]],.5,'sawtooth',.05),500)}else beep([392,494],.55,'square',.06)}
 function ding(){beep([[880,1320]],.25,'sine',.12)}
 /* ---------- gece modu ---------- */
-let night=false;
-function setNight(on){night=on;const u=sky.material.uniforms;u.night.value=on?1:0;
-  HOR.set(on?0x1a2540:0xd5dfe8);TOP.set(on?0x050914:0x5c8cc6);scene.fog.color.copy(HOR).convertSRGBToLinear();
-  hemi.intensity=on?.22:.8;hemi.color.set(on?0x7d93c8:0xe8f1ff);sun.intensity=on?.28:1.05;sun.color.set(on?0x9db4ff:0xfff3e0);
-  head.intensity=on?2.6:0;lamp.emissiveIntensity=on?2.2:1;gates.forEach(g=>g.mat.emissiveIntensity=on?2:1);
-  scene.fog.near=on?30:60;scene.fog.far=on?220:330;
-  $('bNight').textContent=on?'GÜNDÜZ':'GECE';$('cDay').classList.toggle('sel',!on);$('cNight').classList.toggle('sel',on);
-  try{localStorage.setItem('karliCamurluNight',on?'1':'0')}catch(e){}}
+let night=false,weather=1,WIND=.8,FALL=1;
+let TOTAL=0;try{TOTAL=+(localStorage.getItem('karliCamurluTotal')||0)||0}catch(e){}
+function applyEnv(){const n=night,w=weather;sky.material.uniforms.night.value=n&&w<2?1:0;
+  HOR.set(n?(w==2?0x283042:0x1a2540):(w==2?0xb7c1cc:0xd5dfe8));TOP.set(n?(w==2?0x10141d:0x050914):(w==2?0x8c9aac:0x5c8cc6));
+  scene.fog.color.copy(HOR).convertSRGBToLinear();
+  const f=w==2?[8,n?75:105]:w==0?[90,n?260:430]:(n?[30,220]:[60,330]);scene.fog.near=f[0];scene.fog.far=f[1];
+  hemi.intensity=n?.22:.8;hemi.color.set(n?0x7d93c8:0xe8f1ff);sun.intensity=(n?.28:1.05)*(w==2?.55:1);sun.color.set(n?0x9db4ff:0xfff3e0);
+  head.intensity=n?2.6:w==2?1.3:0;lamp.emissiveIntensity=n?2.2:1;gates.forEach(g=>g.mat.emissiveIntensity=n?2:1);
+  snow.visible=w>0;snow.material.size=w==2?.34:.22;WIND=w==2?12:.8;FALL=w==2?1.9:1;
+  $('bNight').textContent=n?'GÜNDÜZ':'GECE';$('cDay').classList.toggle('sel',!n);$('cNight').classList.toggle('sel',n);
+  document.querySelectorAll('.wch').forEach(b=>b.classList.toggle('sel',+b.dataset.w===w))}
+function setNight(on){night=on;applyEnv();try{localStorage.setItem('karliCamurluNight',on?'1':'0')}catch(e){}}
+function setWeather(w){weather=w;applyEnv();if(st.run&&w===2)toast('FIRTINA GELİYOR!');try{localStorage.setItem('karliCamurluWeather',String(w))}catch(e){}}
 /* ---------- renk seçimi ---------- */
 const COLORS=[['Turuncu',0xff6a1a],['Kırmızı',0xd7191f],['Mavi',0x1f6fe0],['Yeşil',0x2f9e44],['Sarı',0xf5c211],['Beyaz',0xeef1f4],['Siyah',0x24272c],['Pembe',0xff5fa2]];
 function setColor(i){BASE_PAINT.set(COLORS[i][1]);document.querySelectorAll('.sw').forEach((b,j)=>b.classList.toggle('sel',i===j));try{localStorage.setItem('karliCamurluColor',String(i))}catch(e){}}
@@ -903,13 +944,19 @@ $('colors').insertAdjacentHTML('beforeend',COLORS.map(([n,c],i)=>`<button class=
 document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>setColor(+b.dataset.i));
 $('cDay').onclick=()=>setNight(false);$('cNight').onclick=()=>setNight(true);
 $('bNight').onclick=e=>{setNight(!night);e.currentTarget.blur()};
-$('vehs').insertAdjacentHTML('beforeend',Object.entries(VEH).map(([k,v])=>`<button class="chip vch" data-v="${k}">${v.name}</button>`).join(''));
-document.querySelectorAll('.vch').forEach(b=>b.onclick=()=>{setVehicle(b.dataset.v);placeAt(0)});
+function renderVehs(){$('vehs').innerHTML='<span>Araç:</span>'+Object.entries(VEH).map(([k,v])=>{const lock=(v.need||0)>TOTAL;
+    return `<button class="chip vch${lock?' lock':''}${k===VTYPE?' sel':''}" data-v="${k}"${lock?' disabled':''}>${v.name}${lock?' · '+v.need+' yıldız':''}</button>`}).join('')+
+    `<span class="tot">Toplam yıldızın: <b>${TOTAL}</b>. Yıldız topladıkça yeni araçlar açılır.</span>`;
+  document.querySelectorAll('.vch').forEach(b=>b.onclick=()=>{if(b.disabled)return;setVehicle(b.dataset.v);placeAt(0)})}
+function addTotal(){TOTAL++;try{localStorage.setItem('karliCamurluTotal',String(TOTAL))}catch(e){}
+  for(const v of Object.values(VEH))if(v.need===TOTAL){setTimeout(()=>toast('YENİ ARAÇ AÇILDI: '+v.name.toLocaleUpperCase('tr')+'!'),900);renderVehs()}}
 document.querySelectorAll('.trk').forEach(b=>{b.classList.toggle('sel',+b.dataset.t===TRK_ID);b.onclick=()=>{if(+b.dataset.t===TRK_ID)return;$('start').classList.add('hide');location.hash=+b.dataset.t?'dag-yolu':'orman-turu'}});
 addEventListener('hashchange',()=>location.reload());
-function setRival(on){rivalOn=on;$('rOn').classList.toggle('sel',on);$('rOff').classList.toggle('sel',!on);try{localStorage.setItem('karliCamurluRival',on?'1':'0')}catch(e){}}
-$('rOn').onclick=()=>setRival(true);$('rOff').onclick=()=>setRival(false);
-{let vt='truck',ro=true;try{vt=localStorage.getItem('karliCamurluVeh')||'truck';ro=localStorage.getItem('karliCamurluRival')!=='0'}catch(e){}setVehicle(vt);setRival(ro)}
+function setRival(n){rivalN=n;document.querySelectorAll('.rch').forEach(b=>b.classList.toggle('sel',+b.dataset.n===n));try{localStorage.setItem('karliCamurluRivalN',String(n))}catch(e){}}
+document.querySelectorAll('.rch').forEach(b=>b.onclick=()=>setRival(+b.dataset.n));
+document.querySelectorAll('.wch').forEach(b=>b.onclick=()=>setWeather(+b.dataset.w));
+{let vt='truck',rn=3,wt=1;try{vt=localStorage.getItem('karliCamurluVeh')||'truck';const x=localStorage.getItem('karliCamurluRivalN');if(x!==null)rn=+x;const w=localStorage.getItem('karliCamurluWeather');if(w!==null)wt=+w}catch(e){}
+ setVehicle(vt);renderVehs();setRival([0,1,3].includes(rn)?rn:3);weather=[0,1,2].includes(wt)?wt:1}
 {let ci=0,nn=false;try{ci=+(localStorage.getItem('karliCamurluColor')||0);nn=localStorage.getItem('karliCamurluNight')==='1'}catch(e){}setColor(COLORS[ci]?ci:0);setNight(nn)}
 function toggleSnd(){muted=!muted;$('bSnd').textContent=muted?'SESSİZ':'SES'}
 $('bCam').onclick=e=>{camMode=(camMode+1)%3;e.currentTarget.blur()};
@@ -921,10 +968,10 @@ $('bAgain').onclick=()=>{reset();st.run=true;toast('HADİ BAKALIM!')};
 /* ---------- başlat (sayfa yenilense de yarış kaldığı yerden sürer) ---------- */
 function start(d){
   reset();
-  if(d&&d.run&&!d.done){Object.assign(st,{x:d.x,y:d.y,z:d.z,yaw:d.yaw,cp:d.cp,time:d.time,dirt:d.dirt||0,run:true});st.air=.3;st.pu=d.pu||0;rivalReset(d.ru||0);updGates();$('start').classList.add('hide')}
+  if(d&&d.run&&!d.done){Object.assign(st,{x:d.x,y:d.y,z:d.z,yaw:d.yaw,cp:d.cp,time:d.time,dirt:d.dirt||0,run:true});st.air=.3;st.pu=d.pu||0;rivalReset(Array.isArray(d.ru)?d.ru:null);updGates();$('start').classList.add('hide')}
   $('load').remove();requestAnimationFrame(frame);
 }
-window.claude?.hot?.snapshot?.(()=>({x:st.x,y:st.y+.3,z:st.z,yaw:st.yaw,cp:st.cp,time:st.time,dirt:st.dirt,run:st.run,done:st.done,pu:st.pu,ru:rv.u}));
+window.claude?.hot?.snapshot?.(()=>({x:st.x,y:st.y+.3,z:st.z,yaw:st.yaw,cp:st.cp,time:st.time,dirt:st.dirt,run:st.run,done:st.done,pu:st.pu,ru:RIV.map(r=>r.u)}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 })();
 </script>
